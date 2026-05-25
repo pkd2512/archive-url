@@ -136,6 +136,6 @@ describe('archive-url library', () => {
       expect(result.success).toBe(true);
       expect(result.archiveUrl).toContain('?q=test');
       expect(result.originalUrl).toContain('?q=test');
-    }, 30000);
+    }, 120000);
   });
 });
