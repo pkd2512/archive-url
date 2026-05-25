@@ -21,7 +21,7 @@
     "release:patch": "standard-version --release-as patch",
     "release:minor": "standard-version --release-as minor",
     "release:major": "standard-version --release-as major",
-    "release": "npm run build && npm test && standard-version && git push --follow-tags"
+    "release": "npm run build && npm test && standard-version && npm install --package-lock-only && git add package-lock.json && git commit --amend --no-edit && git push --follow-tags"
   },
   "keywords": [
     "archive",
