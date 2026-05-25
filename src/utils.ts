@@ -18,13 +18,11 @@ export function sleep(ms: number): Promise<void> {
 }
 
 /**
- * Normalize URL by removing trailing slashes and fragments
+ * Normalize URL by removing trailing slashes
  */
 export function normalizeUrl(url: string): string {
   try {
     const urlObj = new URL(url);
-    // Remove hash/fragment
-    urlObj.hash = '';
     let normalized = urlObj.toString();
     // Remove trailing slash
     if (normalized.endsWith('/') && urlObj.pathname === '/') {

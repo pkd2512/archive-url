@@ -83,7 +83,8 @@ async function createNewSnapshot(
 
   try {
     // The Save API returns a redirect to the archived page
-    const response = await axios.get(`${WAYBACK_SAVE_API}/${normalizedUrl}`, {
+    const encodedUrl = normalizedUrl.replace(/#/g, '%23');
+    const response = await axios.get(`${WAYBACK_SAVE_API}/${encodedUrl}`, {
       headers,
       timeout: options.timeout,
       maxRedirects: 0,

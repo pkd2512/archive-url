@@ -19,12 +19,17 @@ describe('archive-url library', () => {
   describe('URL normalization', () => {
     it('should normalize URLs correctly', () => {
       expect(normalizeUrl('https://example.com#fragment')).toBe(
-        'https://example.com'
+        'https://example.com/#fragment'
       );
       expect(normalizeUrl('https://example.com/')).toBe('https://example.com');
       expect(normalizeUrl('https://example.com/path#fragment')).toBe(
-        'https://example.com/path'
+        'https://example.com/path#fragment'
       );
+      expect(
+        normalizeUrl(
+          'https://example.com/page/#:~:text=World%20Bank'
+        )
+      ).toBe('https://example.com/page/#:~:text=World%20Bank');
     });
   });
 
