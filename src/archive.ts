@@ -5,7 +5,7 @@ import type {
   WaybackSaveResponse,
 } from './types';
 import axios, { AxiosError } from 'axios';
-import { extractTimestamp, isValidUrl, normalizeUrl, sleep } from './utils';
+import { appendArchiveHash, checkUrlStatus, encodeUrlForPath, extractTimestamp, isValidUrl, normalizeUrl, sleep } from './utils';
 
 const WAYBACK_AVAILABILITY_API = 'https://archive.org/wayback/available';
 const WAYBACK_SAVE_API = 'https://web.archive.org/save';
@@ -83,7 +83,8 @@ async function createNewSnapshot(
 
   try {
     // The Save API returns a redirect to the archived page
-    const encodedUrl = normalizedUrl.replace(/#/g, '%23');
+    // Encode ? and # so they aren't interpreted as query string / fragment
+    const encodedUrl = encodeUrlForPath(normalizedUrl);
     const response = await axios.get(`${WAYBACK_SAVE_API}/${encodedUrl}`, {
       headers,
       timeout: options.timeout,
@@ -101,7 +102,7 @@ async function createNewSnapshot(
       // The API may return the archived URL in different ways
       archiveUrl =
         response.headers['content-location'] ||
-        `${WAYBACK_SAVE_API}/${normalizedUrl}`;
+        `${WAYBACK_SAVE_API}/${encodedUrl}`;
     }
 
     const timestamp = extractTimestamp(archiveUrl);
@@ -189,16 +190,33 @@ export async function archiveUrl(
     ...userOptions,
   };
 
+  // Check if the original URL is reachable (e.g. 404)
+  const originalUrlStatus = await checkUrlStatus(url);
+
   // Check for existing archive if not forcing new
   if (!options.forceNew) {
     const existing = await checkArchived(url);
     if (existing) {
-      return existing;
+      const archiveUrl = existing.archiveUrl
+        ? appendArchiveHash(existing.archiveUrl, url)
+        : '';
+      const archiveUrlStatus = archiveUrl
+        ? await checkUrlStatus(archiveUrl)
+        : undefined;
+      return { ...existing, archiveUrl, originalUrlStatus, archiveUrlStatus };
     }
   }
 
   // Create new snapshot
-  return archiveWithRetry(url, options);
+  const result = await archiveWithRetry(url, options);
+
+  if (result.success && result.archiveUrl) {
+    const archiveUrl = appendArchiveHash(result.archiveUrl, url);
+    const archiveUrlStatus = await checkUrlStatus(archiveUrl);
+    return { ...result, archiveUrl, originalUrlStatus, archiveUrlStatus };
+  }
+
+  return { ...result, originalUrlStatus };
 }
 
 /**

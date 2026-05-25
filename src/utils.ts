@@ -1,3 +1,5 @@
+import axios from 'axios';
+
 /**
  * Validate if a string is a valid URL
  */
@@ -11,6 +13,22 @@ export function isValidUrl(url: string): boolean {
 }
 
 /**
+ * Check HTTP status of a URL
+ */
+export async function checkUrlStatus(url: string): Promise<number | undefined> {
+  try {
+    const response = await axios.get(url, {
+      timeout: 5000,
+      maxRedirects: 5,
+      validateStatus: () => true,
+    });
+    return response.status;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Sleep for a specified number of milliseconds
  */
 export function sleep(ms: number): Promise<void> {
@@ -18,11 +36,12 @@ export function sleep(ms: number): Promise<void> {
 }
 
 /**
- * Normalize URL by removing trailing slashes
+ * Normalize URL by removing trailing slashes and hash/fragments
  */
 export function normalizeUrl(url: string): string {
   try {
     const urlObj = new URL(url);
+    urlObj.hash = '';
     let normalized = urlObj.toString();
     // Remove trailing slash
     if (normalized.endsWith('/') && urlObj.pathname === '/') {
@@ -32,6 +51,27 @@ export function normalizeUrl(url: string): string {
   } catch {
     return url;
   }
+}
+
+/**
+ * Encode ? and # in a URL so it can safely appear in a URL path segment
+ * without being interpreted as query string or fragment separators
+ */
+export function encodeUrlForPath(url: string): string {
+  return url.replace(/\?/g, '%3F').replace(/#/g, '%23');
+}
+
+/**
+ * Append original URL's hash/fragment to an archive URL
+ */
+export function appendArchiveHash(archiveUrl: string, originalUrl: string): string {
+  try {
+    const original = new URL(originalUrl);
+    if (original.hash) {
+      return archiveUrl + original.hash;
+    }
+  } catch { /* ignore */ }
+  return archiveUrl;
 }
 
 /**

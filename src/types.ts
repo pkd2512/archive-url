@@ -65,6 +65,16 @@ export interface ArchiveResult {
    * Error message if failed
    */
   error?: string;
+
+  /**
+   * HTTP status code of the original URL
+   */
+  originalUrlStatus?: number;
+
+  /**
+   * HTTP status code of the archive URL
+   */
+  archiveUrlStatus?: number;
 }
 
 /**

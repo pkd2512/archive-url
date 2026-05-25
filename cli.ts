@@ -95,10 +95,21 @@ async function archiveSingleUrl(
       '  • New snapshot:',
       result.isNewSnapshot ? 'Yes' : 'No (using existing)'
     );
+    if (result.originalUrlStatus !== undefined) {
+      const icon = result.originalUrlStatus >= 200 && result.originalUrlStatus < 400 ? '✅' : '⚠️';
+      console.log(`  • Original status: ${icon} ${result.originalUrlStatus}`);
+    }
+    if (result.archiveUrlStatus !== undefined) {
+      const icon = result.archiveUrlStatus >= 200 && result.archiveUrlStatus < 400 ? '✅' : '⚠️';
+      console.log(`  • Archive status:  ${icon} ${result.archiveUrlStatus}`);
+    }
   } else {
     console.log('❌ Failed');
     console.log('');
     console.log('Error:', result.error);
+    if (result.originalUrlStatus !== undefined) {
+      console.log('  • Original status:', result.originalUrlStatus);
+    }
     process.exit(1);
   }
 }
