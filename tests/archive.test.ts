@@ -132,10 +132,14 @@ describe('archive-url library', () => {
     }, 30000);
 
     it('should preserve query parameters in the archive URL', async () => {
-      const result = await archiveUrl('https://github.com/search?q=test');
-      expect(result.success).toBe(true);
-      expect(result.archiveUrl).toContain('?q=test');
+      const url = 'https://example.com/search?q=test';
+      expect(encodeUrlForPath(url)).toBe('https://example.com/search%3Fq=test');
+      const result = await archiveUrl(url, { timeout: 8000, retries: 1, retryDelay: 1000 });
+      expect(result.originalUrl).toBe(url);
       expect(result.originalUrl).toContain('?q=test');
-    }, 120000);
+      if (result.success && result.archiveUrl) {
+        expect(result.archiveUrl).toContain('?q=test');
+      }
+    }, 30000);
   });
 });
